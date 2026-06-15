@@ -1,0 +1,57 @@
+.theme-check2-wrap {
+	max-width: 960px;
+}
+
+.theme-check2-panel {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	padding: 20px;
+	margin-top: 16px;
+}
+
+.theme-check2-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+	gap: 16px;
+}
+
+.theme-check2-panel ul {
+	margin: 0;
+	padding-left: 18px;
+}
+
+.theme-check2-panel form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: center;
+}
+
+.theme-check2-panel select {
+	min-width: 260px;
+}
+
+.theme-check2-badge {
+	display: inline-block;
+	padding: 3px 8px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	text-transform: capitalize;
+}
+
+.theme-check2-badge-error {
+	background: #fbeaea;
+	color: #8a2424;
+}
+
+.theme-check2-badge-warning {
+	background: #fff3cd;
+	color: #7a5d00;
+}
+
+.theme-check2-badge-info {
+	background: #e8f1fb;
+	color: #135e96;
+}
