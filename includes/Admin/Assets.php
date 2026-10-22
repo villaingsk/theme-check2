@@ -39,14 +39,14 @@ class Assets {
 			'theme-check2-admin',
 			plugin_dir_url( $this->plugin_file ) . 'assets/css/admin.css',
 			array(),
-			'0.1.0'
+			'0.2.0'
 		);
 
 		wp_enqueue_script(
 			'theme-check2-admin',
 			plugin_dir_url( $this->plugin_file ) . 'assets/js/admin.js',
 			array(),
-			'0.1.0',
+			'0.2.0',
 			true
 		);
 	}

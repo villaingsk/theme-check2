@@ -15,13 +15,23 @@ class Php_Token_Analyzer {
 	 */
 	private $escape_functions = array(
 		'esc_html',
+		'esc_html__',
+		'esc_html_e',
+		'esc_html_x',
 		'esc_attr',
+		'esc_attr__',
+		'esc_attr_e',
+		'esc_attr_x',
 		'esc_url',
 		'esc_js',
 		'esc_textarea',
+		'esc_xml',
 		'wp_kses',
 		'wp_kses_post',
 		'wp_kses_data',
+		'wp_json_encode',
+		'json_encode',
+		'tag_escape',
 	);
 
 	/**
@@ -33,6 +43,16 @@ class Php_Token_Analyzer {
 		'sanitize_text_field',
 		'sanitize_key',
 		'sanitize_textarea_field',
+		'sanitize_email',
+		'sanitize_file_name',
+		'sanitize_html_class',
+		'sanitize_mime_type',
+		'sanitize_title',
+		'sanitize_user',
+		'sanitize_hex_color',
+		'sanitize_hex_color_no_hash',
+		'wp_strip_all_tags',
+		'strip_tags',
 		'absint',
 		'intval',
 		'floatval',
@@ -42,6 +62,9 @@ class Php_Token_Analyzer {
 		'check_admin_referer',
 		'wp_verify_nonce',
 		'boolval',
+		'is_email',
+		'rest_sanitize_boolean',
+		'wp_validate_boolean',
 	);
 
 	/**

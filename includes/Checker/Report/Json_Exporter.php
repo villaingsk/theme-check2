@@ -13,12 +13,12 @@ class Json_Exporter {
 	/**
 	 * Builds a normalized export payload.
 	 *
-	 * @param Report  $report Report instance.
-	 * @param string  $severity Severity filter.
-	 * @param string  $category Category filter.
+	 * @param Report               $report Report instance.
+	 * @param string|array<string> $severity Severity filter.
+	 * @param string|array<string> $category Category filter.
 	 * @return array<string, mixed>
 	 */
-	public function export( Report $report, string $severity = '', string $category = '' ): array {
+	public function export( Report $report, $severity = '', $category = '' ): array {
 		$results = $report->get_filtered_results( $severity, $category );
 		$context = $report->get_context();
 		$runtime = $context->get( 'runtime', array() );

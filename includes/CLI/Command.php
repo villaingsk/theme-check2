@@ -133,9 +133,14 @@ class Command {
 	 * Sanitizes severity filter.
 	 *
 	 * @param string $severity Severity filter.
-	 * @return string
+	 * @return string|string[]
 	 */
-	private function sanitize_severity( string $severity ): string {
+	private function sanitize_severity( string $severity ) {
+		if ( strpos( $severity, ',' ) !== false ) {
+			$severities = array_filter( array_map( 'trim', explode( ',', $severity ) ) );
+			return array_values( array_intersect( $severities, Check_Severity::all() ) );
+		}
+
 		return in_array( $severity, Check_Severity::all(), true ) ? $severity : '';
 	}
 
@@ -143,9 +148,14 @@ class Command {
 	 * Sanitizes category filter.
 	 *
 	 * @param string $category Category filter.
-	 * @return string
+	 * @return string|string[]
 	 */
-	private function sanitize_category( string $category ): string {
+	private function sanitize_category( string $category ) {
+		if ( strpos( $category, ',' ) !== false ) {
+			$categories = array_filter( array_map( 'trim', explode( ',', $category ) ) );
+			return array_values( array_intersect( $categories, Check_Categories::get_category_slugs() ) );
+		}
+
 		return in_array( $category, Check_Categories::get_category_slugs(), true ) ? $category : '';
 	}
 }

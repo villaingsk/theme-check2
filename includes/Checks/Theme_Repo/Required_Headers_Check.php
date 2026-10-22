@@ -40,6 +40,7 @@ class Required_Headers_Check extends Abstract_Check {
 				'requires_at_least'=> 'Requires at Least',
 				'requires_php'     => 'Requires PHP',
 				'tested_up_to'     => 'Tested up to',
+				'template'         => 'Template',
 			)
 		);
 
@@ -67,6 +68,20 @@ class Required_Headers_Check extends Abstract_Check {
 		);
 
 		$results = array();
+		$theme   = $context->get( 'theme' );
+
+		// Child themes must declare the parent theme template slug.
+		if ( $theme instanceof \WP_Theme && $theme->parent() && empty( $headers['template'] ) ) {
+			$results[] = $this->create_result(
+				array(
+					'severity'   => Check_Severity::ERROR,
+					'category'   => Check_Categories::CATEGORY_THEME_REPO,
+					'message'    => __( 'Child theme style.css is missing the required "Template" header specifying the parent theme.', 'theme-check2' ),
+					'file'       => 'style.css',
+					'confidence' => 'high',
+				)
+			);
+		}
 
 		foreach ( $rules as $key => $rule ) {
 			if ( empty( $headers[ $key ] ) ) {

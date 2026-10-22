@@ -86,20 +86,23 @@ class Report {
 	/**
 	 * Returns filtered results by severity and category.
 	 *
-	 * @param string $severity Severity filter.
-	 * @param string $category Category filter.
+	 * @param string|array<string> $severity Severity filter.
+	 * @param string|array<string> $category Category filter.
 	 * @return Check_Result[]
 	 */
-	public function get_filtered_results( string $severity = '', string $category = '' ): array {
+	public function get_filtered_results( $severity = '', $category = '' ): array {
+		$severities = is_array( $severity ) ? array_values( array_filter( $severity ) ) : ( '' !== $severity ? array( $severity ) : array() );
+		$categories = is_array( $category ) ? array_values( array_filter( $category ) ) : ( '' !== $category ? array( $category ) : array() );
+
 		return array_values(
 			array_filter(
 				$this->results,
-				static function ( Check_Result $result ) use ( $severity, $category ): bool {
-					if ( '' !== $severity && $result->get( 'severity' ) !== $severity ) {
+				static function ( Check_Result $result ) use ( $severities, $categories ): bool {
+					if ( ! empty( $severities ) && ! in_array( $result->get( 'severity' ), $severities, true ) ) {
 						return false;
 					}
 
-					if ( '' !== $category && $result->get( 'category' ) !== $category ) {
+					if ( ! empty( $categories ) && ! in_array( $result->get( 'category' ), $categories, true ) ) {
 						return false;
 					}
 

@@ -39,12 +39,53 @@ class File_Collector {
 				continue;
 			}
 
+			if ( $this->is_excluded( $relative_path ) ) {
+				continue;
+			}
+
 			$group = $this->detect_group( $relative_path );
 
 			$groups[ $group ][ $relative_path ] = $absolute_path;
 		}
 
 		return $groups;
+	}
+
+	/**
+	 * Determines whether a file path belongs to an excluded directory.
+	 *
+	 * @param string $relative_path Relative file path in the theme.
+	 * @return bool
+	 */
+	private function is_excluded( string $relative_path ): bool {
+		$normalized = str_replace( '\\', '/', $relative_path );
+
+		$excluded_patterns = array(
+			'node_modules/',
+			'vendor/',
+			'.git/',
+			'.github/',
+			'tests/',
+			'dist/',
+			'build/',
+			'.svn/',
+		);
+
+		/**
+		 * Filters the directory patterns to exclude from scanning.
+		 *
+		 * @param string[] $excluded_patterns List of prefix patterns to exclude.
+		 * @param string   $relative_path    Relative path of the current file.
+		 */
+		$excluded_patterns = (array) apply_filters( 'theme_check2_excluded_directories', $excluded_patterns, $relative_path );
+
+		foreach ( $excluded_patterns as $pattern ) {
+			if ( '' !== $pattern && 0 === strpos( $normalized, $pattern ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

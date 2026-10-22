@@ -3,7 +3,7 @@
  * Plugin Name: Theme Check2
  * Plugin URI:  https://example.com/theme-check2
  * Description: Modern theme auditing foundation with structured checks, categories, and reporting.
- * Version:     0.1.1
+ * Version:     0.2.0
  * Author:      Kref Studio
  * License:     GPL-2.0-or-later
  * Text Domain: theme-check2

@@ -62,8 +62,8 @@ class Page {
 		check_admin_referer( 'theme_check2_export' );
 
 		$report    = $this->build_report();
-		$severity  = $this->get_selected_severity();
-		$category  = $this->get_selected_category();
+		$severity  = $this->get_selected_severities();
+		$category  = $this->get_selected_categories();
 		$exporter  = new Json_Exporter();
 		$payload   = $exporter->export( $report, $severity, $category );
 		$theme_slug = (string) $report->get_context()->get( 'theme_slug', 'theme' );
@@ -82,10 +82,10 @@ class Page {
 	 * @return void
 	 */
 	public function render(): void {
-		$selected_theme    = $this->get_selected_theme();
-		$selected_severity = $this->get_selected_severity();
-		$selected_category = $this->get_selected_category();
-		$is_scan_requested = isset( $_GET['theme'] );
+		$selected_theme      = $this->get_selected_theme();
+		$selected_severities = $this->get_selected_severities();
+		$selected_categories = $this->get_selected_categories();
+		$is_scan_requested   = isset( $_GET['theme'] );
 		
 		if ( $is_scan_requested ) {
 			wp_clean_themes_cache();
@@ -93,7 +93,7 @@ class Page {
 			$theme             = $report->get_context()->get( 'theme' );
 			$summary           = $report->get_summary();
 			$file_counts       = $this->get_file_counts( $report->get_context()->get( 'files', array() ) );
-			$results           = $report->get_filtered_results( $selected_severity, $selected_category );
+			$results           = $report->get_filtered_results( $selected_severities, $selected_categories );
 			$filtered_summary  = $report->summarize_results( $results );
 			$runtime           = $report->get_context()->get( 'runtime', array() );
 			$runtime_status    = isset( $runtime['status'] ) ? (string) $runtime['status'] : 'unknown';
@@ -106,7 +106,7 @@ class Page {
 			$theme = wp_get_theme( $selected_theme );
 		}
 		
-		$export_url        = $this->get_export_url( $selected_theme, $selected_severity, $selected_category );
+		$export_url = $this->get_export_url( $selected_theme, $selected_severities, $selected_categories );
 		?>
 		<div class="wrap theme-check2-wrap">
 			<h1><?php esc_html_e( 'Theme Check2', 'theme-check2' ); ?></h1>
@@ -114,45 +114,65 @@ class Page {
 
 			<div class="theme-check2-panel">
 				<h2><?php esc_html_e( 'Run Scan', 'theme-check2' ); ?></h2>
-				<form method="get" action="">
+				<form method="get" action="" class="theme-check2-form">
 					<input type="hidden" name="page" value="theme-check2" />
-					<label for="theme-check2-theme">
-						<strong><?php esc_html_e( 'Theme', 'theme-check2' ); ?></strong>
-					</label>
-					<select id="theme-check2-theme" name="theme">
-						<?php foreach ( wp_get_themes() as $stylesheet => $available_theme ) : ?>
-							<option value="<?php echo esc_attr( $stylesheet ); ?>" <?php selected( $stylesheet, $theme->get_stylesheet() ); ?>>
-								<?php echo esc_html( $available_theme->get( 'Name' ) ); ?>
-							</option>
-						<?php endforeach; ?>
-					</select>
 
-					<label for="theme-check2-severity">
-						<strong><?php esc_html_e( 'Severity', 'theme-check2' ); ?></strong>
-					</label>
-					<select id="theme-check2-severity" name="severity">
-						<option value=""><?php esc_html_e( 'All severities', 'theme-check2' ); ?></option>
-						<?php foreach ( Check_Severity::all() as $severity ) : ?>
-							<option value="<?php echo esc_attr( $severity ); ?>" <?php selected( $severity, $selected_severity ); ?>>
-								<?php echo esc_html( ucfirst( $severity ) ); ?>
-							</option>
-						<?php endforeach; ?>
-					</select>
+					<div class="theme-check2-filter-row">
+						<label for="theme-check2-theme" class="theme-check2-filter-label">
+							<strong><?php esc_html_e( 'Theme', 'theme-check2' ); ?>:</strong>
+						</label>
+						<select id="theme-check2-theme" name="theme">
+							<?php foreach ( wp_get_themes() as $stylesheet => $available_theme ) : ?>
+								<option value="<?php echo esc_attr( $stylesheet ); ?>" <?php selected( $stylesheet, $theme->get_stylesheet() ); ?>>
+									<?php echo esc_html( $available_theme->get( 'Name' ) ); ?>
+								</option>
+							<?php endforeach; ?>
+						</select>
+					</div>
 
-					<label for="theme-check2-category">
-						<strong><?php esc_html_e( 'Category', 'theme-check2' ); ?></strong>
-					</label>
-					<select id="theme-check2-category" name="category">
-						<option value=""><?php esc_html_e( 'All categories', 'theme-check2' ); ?></option>
-						<?php foreach ( Check_Categories::get_categories() as $slug => $label ) : ?>
-							<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $slug, $selected_category ); ?>>
-								<?php echo esc_html( $label ); ?>
-							</option>
-						<?php endforeach; ?>
-					</select>
+					<div class="theme-check2-filter-row">
+						<span class="theme-check2-filter-label">
+							<strong><?php esc_html_e( 'Severity', 'theme-check2' ); ?>:</strong>
+						</span>
+						<div class="theme-check2-checkbox-group">
+							<?php foreach ( Check_Severity::all() as $severity ) : ?>
+								<label class="theme-check2-checkbox-item">
+									<input type="checkbox" name="severity[]" value="<?php echo esc_attr( $severity ); ?>" <?php checked( in_array( $severity, $selected_severities, true ) ); ?> />
+									<span class="theme-check2-badge theme-check2-badge-<?php echo esc_attr( $severity ); ?>"><?php echo esc_html( ucfirst( $severity ) ); ?></span>
+								</label>
+							<?php endforeach; ?>
+						</div>
+						<span class="theme-check2-toggle-links">
+							<button type="button" class="button-link theme-check2-check-all" data-target="severity[]"><?php esc_html_e( 'Pilih Semua', 'theme-check2' ); ?></button>
+							<span class="sep">|</span>
+							<button type="button" class="button-link theme-check2-uncheck-all" data-target="severity[]"><?php esc_html_e( 'Kosongkan', 'theme-check2' ); ?></button>
+						</span>
+					</div>
 
-					<?php submit_button( __( 'Scan Theme', 'theme-check2' ), 'primary', '', false ); ?>
-					<a class="button" href="<?php echo esc_url( $export_url ); ?>"><?php esc_html_e( 'Export JSON', 'theme-check2' ); ?></a>
+					<div class="theme-check2-filter-row">
+						<span class="theme-check2-filter-label">
+							<strong><?php esc_html_e( 'Category', 'theme-check2' ); ?>:</strong>
+						</span>
+						<div class="theme-check2-checkbox-group">
+							<?php foreach ( Check_Categories::get_categories() as $slug => $label ) : ?>
+								<label class="theme-check2-checkbox-item">
+									<input type="checkbox" name="category[]" value="<?php echo esc_attr( $slug ); ?>" <?php checked( in_array( $slug, $selected_categories, true ) ); ?> />
+									<span><?php echo esc_html( $label ); ?></span>
+								</label>
+							<?php endforeach; ?>
+						</div>
+						<span class="theme-check2-toggle-links">
+							<button type="button" class="button-link theme-check2-check-all" data-target="category[]"><?php esc_html_e( 'Pilih Semua', 'theme-check2' ); ?></button>
+							<span class="sep">|</span>
+							<button type="button" class="button-link theme-check2-uncheck-all" data-target="category[]"><?php esc_html_e( 'Kosongkan', 'theme-check2' ); ?></button>
+						</span>
+					</div>
+
+					<div class="theme-check2-actions">
+						<?php submit_button( __( 'Scan Theme', 'theme-check2' ), 'primary', '', false ); ?>
+						<button type="submit" name="rescan" value="1" class="button"><?php esc_html_e( 'Scan Ulang (Bust Cache)', 'theme-check2' ); ?></button>
+						<a class="button" href="<?php echo esc_url( $export_url ); ?>"><?php esc_html_e( 'Export JSON', 'theme-check2' ); ?></a>
+					</div>
 				</form>
 			</div>
 
@@ -206,36 +226,71 @@ class Page {
 			</div>
 
 			<div class="theme-check2-panel">
-				<h2><?php esc_html_e( 'Results', 'theme-check2' ); ?></h2>
+				<div class="theme-check2-results-header">
+					<h2><?php esc_html_e( 'Results', 'theme-check2' ); ?></h2>
+					<div class="theme-check2-results-tools">
+						<input type="search" id="theme-check2-search" placeholder="<?php esc_attr_e( 'Cari temuan (pesan, file, check)...', 'theme-check2' ); ?>" class="regular-text" />
+						<span id="theme-check2-counter" class="theme-check2-counter">
+							<?php
+							/* translators: 1: Visible count, 2: Total count. */
+							printf( esc_html__( 'Menampilkan %1$d dari %2$d temuan', 'theme-check2' ), count( $results ), count( $results ) );
+							?>
+						</span>
+					</div>
+				</div>
 				<?php if ( ! $results ) : ?>
-					<p><?php esc_html_e( 'No findings match the current filters.', 'theme-check2' ); ?></p>
+					<p id="theme-check2-no-results"><?php esc_html_e( 'No findings match the current filters.', 'theme-check2' ); ?></p>
 				<?php else : ?>
-					<table class="widefat striped">
-						<thead>
-							<tr>
-								<th><?php esc_html_e( 'Severity', 'theme-check2' ); ?></th>
-								<th><?php esc_html_e( 'Category', 'theme-check2' ); ?></th>
-								<th><?php esc_html_e( 'Check', 'theme-check2' ); ?></th>
-								<th><?php esc_html_e( 'Message', 'theme-check2' ); ?></th>
-								<th><?php esc_html_e( 'File', 'theme-check2' ); ?></th>
-								<th><?php esc_html_e( 'Line', 'theme-check2' ); ?></th>
-								<th><?php esc_html_e( 'Confidence', 'theme-check2' ); ?></th>
-							</tr>
-						</thead>
-						<tbody>
-							<?php foreach ( $results as $result ) : ?>
+					<p id="theme-check2-no-results" style="display: none;"><?php esc_html_e( 'No findings match the current search or filters.', 'theme-check2' ); ?></p>
+					<div class="theme-check2-table-wrapper">
+						<table class="widefat striped theme-check2-table" id="theme-check2-findings-table">
+							<thead>
 								<tr>
-									<td><span class="theme-check2-badge theme-check2-badge-<?php echo esc_attr( (string) $result->get( 'severity' ) ); ?>"><?php echo esc_html( (string) $result->get( 'severity' ) ); ?></span></td>
-									<td><?php echo esc_html( (string) $result->get( 'category' ) ); ?></td>
-									<td><?php echo esc_html( (string) $result->get( 'label' ) ); ?></td>
-									<td><?php echo esc_html( (string) $result->get( 'message' ) ); ?></td>
-									<td><?php echo esc_html( (string) $result->get( 'file' ) ); ?></td>
-									<td><?php echo esc_html( (string) $result->get( 'line' ) ); ?></td>
-									<td><?php echo esc_html( (string) $result->get( 'confidence' ) ); ?></td>
+									<th><?php esc_html_e( 'Severity', 'theme-check2' ); ?></th>
+									<th><?php esc_html_e( 'Category', 'theme-check2' ); ?></th>
+									<th><?php esc_html_e( 'Check', 'theme-check2' ); ?></th>
+									<th><?php esc_html_e( 'Message', 'theme-check2' ); ?></th>
+									<th><?php esc_html_e( 'File', 'theme-check2' ); ?></th>
+									<th><?php esc_html_e( 'Line', 'theme-check2' ); ?></th>
+									<th><?php esc_html_e( 'Confidence', 'theme-check2' ); ?></th>
+									<th><?php esc_html_e( 'Aksi', 'theme-check2' ); ?></th>
 								</tr>
-							<?php endforeach; ?>
-						</tbody>
-					</table>
+							</thead>
+							<tbody>
+								<?php foreach ( $results as $index => $result ) : 
+									$line_num = (int) $result->get( 'line' );
+									$file_rel = (string) $result->get( 'file' );
+									$snippet  = $this->get_code_snippet( $theme, $file_rel, $line_num );
+								?>
+									<tr class="theme-check2-row" data-severity="<?php echo esc_attr( (string) $result->get( 'severity' ) ); ?>" data-category="<?php echo esc_attr( (string) $result->get( 'category' ) ); ?>">
+										<td><span class="theme-check2-badge theme-check2-badge-<?php echo esc_attr( (string) $result->get( 'severity' ) ); ?>"><?php echo esc_html( (string) $result->get( 'severity' ) ); ?></span></td>
+										<td><?php echo esc_html( (string) $result->get( 'category' ) ); ?></td>
+										<td><?php echo esc_html( (string) $result->get( 'label' ) ); ?></td>
+										<td><?php echo esc_html( (string) $result->get( 'message' ) ); ?></td>
+										<td><?php echo '' !== $file_rel ? '<code title="' . esc_attr( $file_rel ) . '">' . esc_html( $file_rel ) . '</code>' : '-'; ?></td>
+										<td><?php echo $line_num > 0 ? esc_html( (string) $line_num ) : '-'; ?></td>
+										<td><?php echo esc_html( (string) $result->get( 'confidence' ) ); ?></td>
+										<td>
+											<?php if ( null !== $snippet ) : ?>
+												<button type="button" class="button button-small theme-check2-snippet-toggle" data-target="snippet-<?php echo esc_attr( (string) $index ); ?>">
+													<?php esc_html_e( 'Lihat Kode', 'theme-check2' ); ?>
+												</button>
+											<?php else : ?>
+												-
+											<?php endif; ?>
+										</td>
+									</tr>
+									<?php if ( null !== $snippet ) : ?>
+										<tr class="theme-check2-snippet-row" id="snippet-<?php echo esc_attr( (string) $index ); ?>" style="display: none;" data-parent-severity="<?php echo esc_attr( (string) $result->get( 'severity' ) ); ?>" data-parent-category="<?php echo esc_attr( (string) $result->get( 'category' ) ); ?>">
+											<td colspan="8">
+												<pre class="theme-check2-code-snippet"><code><?php echo esc_html( $snippet ); ?></code></pre>
+											</td>
+										</tr>
+									<?php endif; ?>
+								<?php endforeach; ?>
+							</tbody>
+						</table>
+					</div>
 				<?php endif; ?>
 			</div>
 			<?php endif; ?>
@@ -244,18 +299,72 @@ class Page {
 	}
 
 	/**
-	 * Builds a report from current filters.
+	 * Builds a report from current filters with transient caching.
 	 *
 	 * @return \Theme_Check2\Checker\Report\Report
 	 */
 	private function build_report() {
-		return $this->runner->run(
+		$theme_slug = $this->get_selected_theme();
+		$theme      = wp_get_theme( $theme_slug );
+		$cache_key  = 'tc2_rep_' . substr( md5( $theme_slug . '_' . $theme->get_stylesheet_directory() ), 0, 20 );
+
+		$force_rescan = isset( $_GET['rescan'] ) && '1' === $_GET['rescan'];
+
+		if ( ! $force_rescan ) {
+			$cached = get_transient( $cache_key );
+			if ( $cached instanceof \Theme_Check2\Checker\Report\Report ) {
+				return $cached;
+			}
+		}
+
+		$report = $this->runner->run(
 			new Check_Context(
 				array(
-					'theme_slug' => $this->get_selected_theme(),
+					'theme_slug' => $theme_slug,
 				)
 			)
 		);
+
+		// Cache for 10 minutes.
+		set_transient( $cache_key, $report, 10 * MINUTE_IN_SECONDS );
+
+		return $report;
+	}
+
+	/**
+	 * Extracts a snippet around a reported line number.
+	 *
+	 * @param \WP_Theme|null $theme Target theme.
+	 * @param string         $relative_path Relative file path.
+	 * @param int            $line Target line number.
+	 * @return string|null
+	 */
+	private function get_code_snippet( $theme, string $relative_path, int $line ): ?string {
+		if ( ! ( $theme instanceof \WP_Theme ) || $line <= 0 || '' === $relative_path ) {
+			return null;
+		}
+
+		$file_path = $theme->get_stylesheet_directory() . '/' . ltrim( $relative_path, '/\\' );
+		if ( ! file_exists( $file_path ) || ! is_readable( $file_path ) || filesize( $file_path ) > 500000 ) {
+			return null;
+		}
+
+		$file_lines = @file( $file_path );
+		if ( ! is_array( $file_lines ) ) {
+			return null;
+		}
+
+		$start  = max( 0, $line - 3 );
+		$end    = min( count( $file_lines ), $line + 2 );
+		$output = '';
+
+		for ( $i = $start; $i < $end; $i++ ) {
+			$line_num = $i + 1;
+			$prefix   = ( $line_num === $line ) ? ' > ' : '   ';
+			$output  .= sprintf( "%4d%s%s", $line_num, $prefix, rtrim( $file_lines[ $i ] ) ) . "\n";
+		}
+
+		return $output;
 	}
 
 	/**
@@ -274,43 +383,105 @@ class Page {
 	}
 
 	/**
-	 * Returns the selected severity filter.
+	 * Returns the selected severities filter.
+	 *
+	 * @return string[]
+	 */
+	private function get_selected_severities(): array {
+		if ( ! isset( $_GET['theme'] ) && ! isset( $_GET['severity'] ) ) {
+			return Check_Severity::all();
+		}
+
+		if ( ! isset( $_GET['severity'] ) ) {
+			return array();
+		}
+
+		$raw      = (array) wp_unslash( $_GET['severity'] );
+		$all      = Check_Severity::all();
+		$selected = array();
+
+		foreach ( $raw as $item ) {
+			$item = sanitize_text_field( (string) $item );
+			if ( in_array( $item, $all, true ) ) {
+				$selected[] = $item;
+			}
+		}
+
+		return array_values( array_unique( $selected ) );
+	}
+
+	/**
+	 * Returns the selected categories filter.
+	 *
+	 * @return string[]
+	 */
+	private function get_selected_categories(): array {
+		if ( ! isset( $_GET['theme'] ) && ! isset( $_GET['category'] ) ) {
+			return Check_Categories::get_category_slugs();
+		}
+
+		if ( ! isset( $_GET['category'] ) ) {
+			return array();
+		}
+
+		$raw      = (array) wp_unslash( $_GET['category'] );
+		$all      = Check_Categories::get_category_slugs();
+		$selected = array();
+
+		foreach ( $raw as $item ) {
+			$item = sanitize_text_field( (string) $item );
+			if ( in_array( $item, $all, true ) ) {
+				$selected[] = $item;
+			}
+		}
+
+		return array_values( array_unique( $selected ) );
+	}
+
+	/**
+	 * Returns the selected severity filter (first selected or empty).
 	 *
 	 * @return string
 	 */
 	private function get_selected_severity(): string {
-		$severity = isset( $_GET['severity'] ) ? sanitize_text_field( wp_unslash( $_GET['severity'] ) ) : '';
+		$severities = $this->get_selected_severities();
 
-		return in_array( $severity, Check_Severity::all(), true ) ? $severity : '';
+		return ! empty( $severities ) ? reset( $severities ) : '';
 	}
 
 	/**
-	 * Returns the selected category filter.
+	 * Returns the selected category filter (first selected or empty).
 	 *
 	 * @return string
 	 */
 	private function get_selected_category(): string {
-		$category = isset( $_GET['category'] ) ? sanitize_text_field( wp_unslash( $_GET['category'] ) ) : '';
+		$categories = $this->get_selected_categories();
 
-		return in_array( $category, Check_Categories::get_category_slugs(), true ) ? $category : '';
+		return ! empty( $categories ) ? reset( $categories ) : '';
 	}
 
 	/**
 	 * Builds the export URL for the current filter state.
 	 *
-	 * @param string $theme Theme slug.
-	 * @param string $severity Severity filter.
-	 * @param string $category Category filter.
+	 * @param string   $theme Theme slug.
+	 * @param string[] $severities Severities filter.
+	 * @param string[] $categories Categories filter.
 	 * @return string
 	 */
-	private function get_export_url( string $theme, string $severity, string $category ): string {
+	private function get_export_url( string $theme, array $severities, array $categories ): string {
 		$query_args = array(
 			'page'                => 'theme-check2',
 			'theme'               => $theme,
-			'severity'            => $severity,
-			'category'            => $category,
 			'theme_check2_export' => 'json',
 		);
+
+		if ( ! empty( $severities ) ) {
+			$query_args['severity'] = $severities;
+		}
+
+		if ( ! empty( $categories ) ) {
+			$query_args['category'] = $categories;
+		}
 
 		return wp_nonce_url( add_query_arg( $query_args, admin_url( 'tools.php' ) ), 'theme_check2_export' );
 	}

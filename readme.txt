@@ -3,7 +3,7 @@ Contributors: Kref Studio
 Requires at Least: 6.0
 Tested Up To: 6.8
 Requires PHP: 7.4
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: themes, audit, lint, performance, security, accessibility
@@ -88,6 +88,22 @@ Yes for static checks. Runtime checks are only available for the active theme.
 Yes. Use the WP-CLI command or export JSON from the admin page.
 
 == Changelog ==
+
+= 0.2.0 - 2026-10-22 =
+* Added: Multi-select checkbox filters for Severity and Category with color-coded badge styling.
+* Added: Select All / Deselect All quick toggle actions for filter checkboxes.
+* Added: Live client-side search and instant table filtering without reloading the page.
+* Added: In-browser code snippet preview ("Lihat Kode") displaying contextual lines around reported issues.
+* Added: Third-party directory exclusion filtering to ignore node_modules, vendor, .git, tests, dist, and build directories.
+* Added: Child theme awareness (exempts index.php requirement for child themes and validates Template header).
+* Added: Block theme (Full Site Editing) fallback template support (templates/index.html).
+* Added: Dangerous & prohibited PHP functions check (eval, exec, system, passthru, shell_exec, popen, proc_open, base64_decode).
+* Added: Deprecated WordPress functions check (create_function, screen_icon, wp_title, get_currentuserinfo, etc.).
+* Added: Direct database query preparation check ($wpdb queries lacking prepare()).
+* Added: Transient caching for scan results with a manual rescan cache-busting button.
+* Added: WP-CLI support for comma-separated multiple severity and category filters.
+* Improved: Table layout changed to 100% full width with proportional, compact column sizing and path tooltips.
+* Improved: Expanded PHP token analyzer whitelist for WordPress escaping and sanitizing functions.
 
 = 0.1.1 - 2026-06-15 =
 * Fixed an issue where the scan ran automatically on page load instead of waiting for form submission.

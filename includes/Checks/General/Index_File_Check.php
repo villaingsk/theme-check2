@@ -38,7 +38,20 @@ class Index_File_Check extends Abstract_Check {
 	 * {@inheritDoc}
 	 */
 	public function run( Check_Context $context ): array {
+		$theme = $context->get( 'theme' );
+
+		// Child themes inherit templates from their parent theme.
+		if ( $theme instanceof \WP_Theme && $theme->parent() ) {
+			return array();
+		}
+
+		// Standard classic theme fallback template.
 		if ( '' !== $this->get_file_path( $context, 'index.php' ) ) {
+			return array();
+		}
+
+		// Block theme (Full Site Editing) fallback template.
+		if ( '' !== $this->get_file_path( $context, 'templates/index.html' ) ) {
 			return array();
 		}
 
@@ -47,7 +60,7 @@ class Index_File_Check extends Abstract_Check {
 				array(
 					'severity' => Check_Severity::ERROR,
 					'category' => Check_Categories::CATEGORY_GENERAL,
-					'message'  => __( 'Missing required fallback template file index.php.', 'theme-check2' ),
+					'message'  => __( 'Missing required fallback template file index.php (or templates/index.html for block themes).', 'theme-check2' ),
 					'file'     => 'index.php',
 				)
 			),

@@ -25,6 +25,9 @@ use Theme_Check2\Checks\Performance\Remote_Assets_Check;
 use Theme_Check2\Checks\Performance\Static_Cdn_Check;
 use Theme_Check2\Checks\Performance\Theme_Asset_Size_Check;
 use Theme_Check2\Checks\Performance\Theme_Scripts_In_Footer_Check;
+use Theme_Check2\Checks\General\Deprecated_Functions_Check;
+use Theme_Check2\Checks\Security\Dangerous_Functions_Check;
+use Theme_Check2\Checks\Security\Database_Prepare_Check;
 use Theme_Check2\Checks\Security\Input_Sanitization_Check;
 use Theme_Check2\Checks\Security\Output_Escaping_Check;
 use Theme_Check2\Checks\Theme_Repo\Required_Headers_Check;
@@ -51,6 +54,7 @@ class Default_Check_Repository implements Check_Repository_Interface {
 				new Theme_Json_Validity_Check(),
 				new Theme_Json_Schema_Check(),
 				new Text_Domain_Consistency_Check(),
+				new Deprecated_Functions_Check(),
 				new Required_Headers_Check(),
 				new Theme_Uri_Check(),
 				new Screenshot_Requirements_Check(),
@@ -66,6 +70,8 @@ class Default_Check_Repository implements Check_Repository_Interface {
 				new Theme_Scripts_In_Footer_Check(),
 				new Output_Escaping_Check(),
 				new Input_Sanitization_Check(),
+				new Dangerous_Functions_Check(),
+				new Database_Prepare_Check(),
 			)
 		);
 
